@@ -17,3 +17,8 @@ const Gameboard = (() => {
     };
     return { getBoard, setMark, reset };
 })();
+
+// Player Factory
+const Player = (name, marker) => {
+    return { name, marker };
+  };
