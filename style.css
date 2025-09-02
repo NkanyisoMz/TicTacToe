@@ -3,3 +3,7 @@ body {
     text-align: center;
     background: #f9f9f9;
   }
+
+  h1 {
+    margin-top: 20px;
+  }
