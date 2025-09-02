@@ -44,27 +44,22 @@ const GameController = (() => {
       const getCurrentPlayer = () => currentPlayer;
     
       const playRound = (index) => {
-        if (gameOver) {
-          console.log("Game over. Please restart.");
-          return;
-        }
-
+        if (gameOver) return "Game Over";
+      
         if (Gameboard.setMark(index, currentPlayer.marker)) {
-            console.log(`${currentPlayer.name} placed ${currentPlayer.marker} at ${index}`);
-            printBoard();
-            const result = checkWinner();
-            if (result) {
-              gameOver = true;
-              console.log(result === "Tie" ? "It's a tie!" : `${result} wins!`);
-            } else {
-              switchTurn();
-              console.log(`It's now ${currentPlayer.name}'s turn.`);
-            }
+          const result = checkWinner();
+          if (result) {
+            gameOver = true;
+            return result; // <-- Return winner or "Tie"
           } else {
-            console.log("That spot is already taken. Try again!");
+            switchTurn();
+            return null; // game continues
           }
-        };
-
+        } else {
+          return "Invalid"; // spot already taken
+        }
+      };
+      
         const checkWinner = () => {
             const board = Gameboard.getBoard();
             const winPatterns = [
@@ -117,24 +112,24 @@ const DisplayController = (() => {
 
   // Handle click
   const handleCellClick = (index) => {
-    const player = GameController.getCurrentPlayer();
-    GameController.playRound(index);
+    const result = GameController.playRound(index);
     render();
-    updateStatus();
+    updateStatus(result);
   };
 
-  const updateStatus = () => {
-    // Check winner
-    const result = GameController.checkWinner();
-    if (result === "Tie") {
-      statusElement.textContent = "It's a tie!";
-    } else if (result) {
-      statusElement.textContent = `${result} wins!`;
-    } else {
-      statusElement.textContent = `${GameController.getCurrentPlayer().name}'s turn`;
-    }
-  };
-
+  const updateStatus = (result) => {
+  if (result === "Tie") {
+    statusElement.textContent = "It's a tie!";
+  } else if (result && result !== "Invalid" && result !== "Game Over") {
+    statusElement.textContent = `${result} wins!`;
+  } else if (result === "Invalid") {
+    statusElement.textContent = "That spot is already taken. Try again!";
+  } else if (result === "Game Over") {
+    // do nothing, already ended
+  } else {
+    statusElement.textContent = `${GameController.getCurrentPlayer().name}'s turn`;
+  }
+};
   // Button listeners
   startBtn.addEventListener("click", () => {
     const player1 = document.getElementById("player1").value || "Player 1";
