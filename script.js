@@ -95,3 +95,62 @@ const GameController = (() => {
 
   return { startGame, playRound, getCurrentPlayer };
 })();
+
+// Display Controller
+const DisplayController = (() => {
+    const boardElement = document.getElementById("board");
+    const statusElement = document.getElementById("status");
+    const startBtn = document.getElementById("startBtn");
+    const restartBtn = document.getElementById("restartBtn");
+  
+    // Render board to DOM
+    const render = () => {
+      boardElement.innerHTML = "";
+      Gameboard.getBoard().forEach((cell, index) => {
+        const cellElement = document.createElement("div");
+        cellElement.classList.add("cell");
+        cellElement.textContent = cell;
+        cellElement.addEventListener("click", () => handleCellClick(index));
+      boardElement.appendChild(cellElement);
+    });
+  };
+
+  // Handle click
+  const handleCellClick = (index) => {
+    const player = GameController.getCurrentPlayer();
+    GameController.playRound(index);
+    render();
+    updateStatus();
+  };
+
+  const updateStatus = () => {
+    // Check winner
+    const result = GameController.checkWinner();
+    if (result === "Tie") {
+      statusElement.textContent = "It's a tie!";
+    } else if (result) {
+      statusElement.textContent = `${result} wins!`;
+    } else {
+      statusElement.textContent = `${GameController.getCurrentPlayer().name}'s turn`;
+    }
+  };
+
+  // Button listeners
+  startBtn.addEventListener("click", () => {
+    const player1 = document.getElementById("player1").value || "Player 1";
+    const player2 = document.getElementById("player2").value || "Player 2";
+    GameController.startGame(player1, player2);
+    render();
+    updateStatus();
+  });
+
+  restartBtn.addEventListener("click", () => {
+    const player1 = document.getElementById("player1").value || "Player 1";
+    const player2 = document.getElementById("player2").value || "Player 2";
+    GameController.startGame(player1, player2);
+    render();
+    updateStatus();
+  });
+
+  return { render, updateStatus };
+})();
